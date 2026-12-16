@@ -160,7 +160,7 @@ class ReportService
 
     public function inventory(): array
     {
-        $products = Product::with('category')->where('is_active', true)->orderBy('name')->get();
+        $products = Product::with('category')->where('is_active', true)->where('kind', 'goods')->orderBy('name')->get();
 
         $rows = [];
         $total = '0.00';

@@ -106,6 +106,15 @@ Route::middleware('auth')->group(function () {
             Route::get('{purchaseOrder}', PurchaseOrderShow::class)->name('show');
         });
 
+        Route::get('quotations', \App\Livewire\Modules\Quotations::class)->name('quotations')->middleware('can:sales.view');
+        Route::get('recurring-invoices', \App\Livewire\Modules\Recurring::class)->name('recurring')->middleware('can:sales.view');
+        Route::get('transactions', \App\Livewire\Modules\Transactions::class)->name('transactions')->middleware('can:sales.view');
+        Route::get('projects', \App\Livewire\Modules\Projects::class)->name('projects')->middleware('can:customers.view');
+        Route::get('agreements', \App\Livewire\Modules\Agreements::class)->name('agreements')->middleware('can:customers.view');
+        Route::get('time-logs', \App\Livewire\Modules\TimeLogs::class)->name('time-logs')->middleware('can:customers.view');
+        Route::get('payroll', \App\Livewire\Modules\Payroll::class)->name('payroll')->middleware('can:employees.view_sensitive');
+        Route::get('support', \App\Livewire\Modules\Support::class)->name('support')->middleware('can:dashboard.view');
+
         Route::prefix('sales')->name('sales.')->middleware('can:sales.view')->group(function () {
             Route::get('/', SalesIndex::class)->name('index');
             Route::get('create', SalesCreate::class)->name('create')->middleware('can:sales.create');

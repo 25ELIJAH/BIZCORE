@@ -116,7 +116,9 @@ class SaleService
                 ])->save();
 
                 // Throws InsufficientStockException (rolling everything back) when stock is short.
-                $this->stock->deduct($product, $line['quantity'], StockMovementType::Sale, $sale, "Invoice {$invoice->invoice_number}");
+                if (! $product->isService()) {
+                    $this->stock->deduct($product, $line['quantity'], StockMovementType::Sale, $sale, "Invoice {$invoice->invoice_number}");
+                }
             }
 
             $this->activityLogger->log('sale.created', $sale, ['invoice' => $invoice->invoice_number, 'total' => $total, 'items' => count($items)]);
@@ -152,6 +154,9 @@ class SaleService
 
             foreach ($locked->items as $item) {
                 $product = Product::withTrashed()->findOrFail($item->product_id);
+                if ($product->isService()) {
+                    continue;
+                }
                 $this->stock->add($product, $item->quantity, StockMovementType::SaleReversal, $item->unit_cost, $locked, "Cancelled: {$reason}");
             }
 

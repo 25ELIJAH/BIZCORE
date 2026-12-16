@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * `quantity` and `average_cost` are NOT mass-assignable: they change only through
  * App\Services\StockService, which writes the matching stock movement.
  */
-#[Fillable(['product_category_id', 'sku', 'name', 'description', 'unit', 'purchase_price', 'selling_price', 'tax_type', 'min_stock', 'is_active'])]
+#[Fillable(['product_category_id', 'sku', 'name', 'kind', 'description', 'unit', 'purchase_price', 'selling_price', 'tax_type', 'min_stock', 'is_active'])]
 class Product extends Model
 {
     use BelongsToCompany, HasFactory, SoftDeletes;
@@ -43,6 +43,11 @@ class Product extends Model
     public function stockMovements(): HasMany
     {
         return $this->hasMany(StockMovement::class);
+    }
+
+    public function isService(): bool
+    {
+        return $this->kind === 'service';
     }
 
     /** At or below the configured minimum (only meaningful when a minimum is set). */

@@ -27,6 +27,9 @@ class ProductForm extends Form
 
     public string $tax_type = 'standard';
 
+    /** goods | service. Fixed once the product exists, because stock history depends on it. */
+    public string $kind = 'goods';
+
     public string $min_stock = '0';
 
     public bool $is_active = true;
@@ -47,6 +50,7 @@ class ProductForm extends Form
             'unit' => ['required', 'string', 'max:20'],
             'purchase_price' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
             'selling_price' => ['required', 'numeric', 'min:0', 'max:9999999999.99'],
+            'kind' => ['required', Rule::in(['goods', 'service'])],
             'tax_type' => ['required', Rule::in(array_keys(Product::TAX_TYPES))],
             'min_stock' => ['required', 'numeric', 'min:0', 'max:999999999999.999'],
             'is_active' => ['boolean'],
@@ -70,6 +74,7 @@ class ProductForm extends Form
         $this->purchase_price = (string) $product->purchase_price;
         $this->selling_price = (string) $product->selling_price;
         $this->tax_type = (string) $product->tax_type;
+        $this->kind = (string) $product->kind;
         $this->min_stock = (string) $product->min_stock;
         $this->is_active = $product->is_active;
     }
@@ -77,7 +82,12 @@ class ProductForm extends Form
     /** @return array<string, mixed> attributes safe to pass to the model (no quantity) */
     public function attributes(): array
     {
-        return [
+        if ($this->kind === 'service') {
+            $this->opening_quantity = '0';
+            $this->min_stock = '0';
+        }
+
+        return ($this->id ? [] : ['kind' => $this->kind]) + [
             'product_category_id' => $this->product_category_id ?: null,
             'sku' => trim($this->sku),
             'name' => trim($this->name),

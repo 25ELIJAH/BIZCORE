@@ -95,6 +95,7 @@
                         @foreach ($categories as $category)<option value="{{ $category->id }}">{{ $category->name }}</option>@endforeach
                     </select>
                 </x-ui.field>
+                <x-ui.field label="Type" name="form.kind" hint="Services have no stock. The type cannot be changed later."><select id="form.kind" wire:model.live="form.kind" class="input" @disabled($form->id)><option value="goods">Goods (kept in stock)</option><option value="service">Service</option></select></x-ui.field>
                 <x-ui.field label="Unit" name="form.unit"><input id="form.unit" type="text" wire:model="form.unit" class="input" placeholder="pcs, kg, box"></x-ui.field>
                 <x-ui.field label="Purchase price" name="form.purchase_price"><input id="form.purchase_price" type="number" step="0.01" min="0" wire:model="form.purchase_price" class="input"></x-ui.field>
                 <x-ui.field label="Selling price" name="form.selling_price"><input id="form.selling_price" type="number" step="0.01" min="0" wire:model="form.selling_price" class="input"></x-ui.field>
